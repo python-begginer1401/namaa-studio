@@ -1,0 +1,26 @@
+name: Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency: pages
+jobs:
+  deploy:
+    environment: github-pages
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          node --check public/studio.js
+          python -m unittest test_plan
+          mkdir dist
+          cp public/{index.html,studio.css,studio.js,config.js,lesson.mp4,lesson.srt,lesson.vtt} dist/
+          test -s dist/lesson.mp4
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+      - uses: actions/deploy-pages@v4
