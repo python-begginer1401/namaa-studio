@@ -33,7 +33,7 @@ def board(scene,t,line,settings):
     paper,ink,gold=['#'+c for c in palettes[theme]]
     im=Image.new('RGB',(1280,720),paper)
     draw=ImageDraw.Draw(im)
-    rtl=bool(any('\u0600'<=c<='\u06ff' for c in line))
+    rtl=bool(any('\u0600'<=c<='\u06ff' for c in scene[0]))
     if theme==3:
         for y in range(90,600,45):
             draw.line((0,y,1280,y),'#e6ddd0')
@@ -67,19 +67,21 @@ def board(scene,t,line,settings):
     title,icon,labels=scene
     write('نماء',1190,54,39,1,gold)
     draw.line((60,55,1080,55),gold,1)
-    write(title,640,165,78,t/.38)
-    draw.line((895,228,895-510*clamp((t-.34)*5),232),gold,6)
-    if icon in ('map','compare') and labels:
-        sketch(icon,640,348,2.35,(t-.28)*3)
+    write(title,640,165,78,t/.27)
+    draw.line((895,228,895-510*clamp((t-.25)*5),232),gold,6)
+    if icon in ('map','compare'):
+        sketch(icon,640,404,1.55,(t-.18)*3)
         for i,label in enumerate(labels):
-            write(label,960 if i%2==0 else 320,411+90*(i//2),49,(t-.41-.12*i)*6,ink if i<2 else gold,540)
+            write(label,960 if i%2==0 else 320,435+90*(i//2),49,(t-.32-.085*i)*6,ink if i<2 else gold,540)
     else:
-        sketch(icon,640,365,1.1,(t-.28)*2)
+        sketch(icon,640,365,1.1,(t-.18)*2)
         if labels:
-            write(labels[0],640,522,52,(t-.65)*4)
+            write(labels[0],640,522,52,(t-.53)*4)
             if len(labels)>1:
-                write(labels[1],640,580,42,(t-.76)*5,gold)
-    if settings.get('captions',True):
+                write(labels[1],640,580,42,(t-.61)*5,gold)
+        if icon=='hands' and t>.72:
+            draw.line((865,568,865-450*clamp((t-.72)*5),570),gold,5)
+    if line and settings.get('captions',True):
         draw.rounded_rectangle((35,620,1245,703),20,ink)
         write(line,640,661,36,1,paper,1160,False)
     return im

@@ -3,6 +3,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg fonts-ho
 WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
-COPY *.py ./
+COPY speech.txt *.py ./
 USER 65534
 CMD ["uvicorn","server:app","--host","0.0.0.0","--port","8000"]

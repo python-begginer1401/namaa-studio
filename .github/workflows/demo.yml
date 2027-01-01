@@ -1,7 +1,7 @@
 name: Arabic acceptance test
 on:
   push:
-    paths: [demo.py, .github/workflows/demo.yml]
+    paths: [demo.py, speech.txt, .github/workflows/demo.yml]
 permissions:
   contents: read
 jobs:
