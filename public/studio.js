@@ -103,6 +103,11 @@ async function refresh(){
  clearTimeout(poll)
  if(jobs.some(j=>['queued','rendering'].includes(j.status)))poll=setTimeout(guard(refresh),15000)
  $('jobs').replaceChildren()
+ if(jobs.some(j=>['queued','rendering'].includes(j.status))){
+  const note=document.createElement('p')
+  note.textContent=t('يمكنكِ إغلاق الصفحة والعودة لاحقًا. يستمر إنشاء الفيديو على السحابة.','You can close the page. Rendering continues in the cloud.')
+  $('jobs').append(note)
+ }
  for(const job of jobs){
   const base='/jobs/'+job.id
   const card=document.createElement('article')
@@ -146,6 +151,7 @@ if(/^https:\/\//.test(api)){
  $('access').onsubmit=guard(async e=>{
   e.preventDefault()
   token=e.target.elements[0].value.trim()
+  $('notice').textContent=t('جارٍ الاتصال بالخدمة. قد تستغرق البداية دقيقة.','Connecting. The first request may take a minute.')
   const voices=await (await request('/voices')).json()
   $('voice').replaceChildren(...voices.map(v=>new Option(t(voiceNames[v]||v,v),v)))
   const preferred=localStorage.getItem('namaa.voice')||'ar-SA-ZariyahNeural'
@@ -156,7 +162,7 @@ if(/^https:\/\//.test(api)){
   $('file').accept='.txt,.docx,.pdf'
   $('file').previousElementSibling.textContent=t('استيراد مستند','Import document')
   $('make').disabled=$('listen').disabled=false
-  $('notice').textContent=t('تم الاتصال','Connected')
+  $('notice').textContent=t('اختاري ملفًا أو الصقي النص ثم اضغطي إنشاء الفيديو. سيظهر الفيديو في دروسي.','Choose a file or paste text, then select Create video. Find the result in My lessons.')
   $('logout').hidden=false
   e.target.reset()
  })
@@ -174,6 +180,7 @@ $('make').onclick=guard(async()=>{
  try{
   await request('/jobs','POST',{title:$('title').value||$('script').value.trim().slice(0,50),text:$('script').value,theme:+$('theme').value,voice:$('voice').value,pen:$('pen').checked,captions:$('captions').checked})
   await refresh()
+  $('notice').textContent=t('تم استلام الدرس. يمكنكِ إغلاق الصفحة والعودة إلى دروسي لاحقًا.','Submitted. You can close the page and return to My lessons later.')
   location.hash='library'
   $('library').scrollIntoView()
  }finally{$('make').disabled=false}

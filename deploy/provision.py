@@ -7,7 +7,8 @@ access_path=pathlib.Path(os.environ['NAMAA_ACCESS_FILE'])
 if not access_path.is_absolute() or access_path.resolve().is_relative_to(pathlib.Path(__file__).resolve().parents[1]):
     raise SystemExit('Set an absolute private access file outside the repository.')
 auth=DeviceCodeCredential(prompt_callback=lambda url,code,expiry:print(url,code,expiry,flush=True),timeout=850)
-location='germanywestcentral'
+location='austriaeast'
+speech_region='germanywestcentral'
 def arm(method,path,version,body=None,missing=False):
     token=auth.get_token('https://management.azure.com/.default').token
     r=requests.request(method,'https://management.azure.com'+path,params={'api-version':version},
@@ -43,20 +44,22 @@ for _ in range(80):
     time.sleep(5)
 else:raise RuntimeError('Registration timeout')
 print('Providers ready',flush=True)
-ver='2024-03-01'
+ver='2025-01-01'
 sv='2023-05-01'
 rg=arm('GET',group,'2022-09-01',missing=True)
 if rg:assert rg.get('tags',{}).get('project')=='namaa-studio-1401'
 else:arm('PUT',group,'2022-09-01',dict(location=location,tags={'project':'namaa-studio-1401'}))
 base=group+'/providers/Microsoft.App/'
-env=base+'managedEnvironments/namaa-environment'
-if not arm('GET',env,ver,missing=True):
-    arm('PUT',env,ver,dict(location=location,properties={'appLogsConfiguration':{'destination':'none'}}))
-ready(env,ver)
-print('Consumption environment ready',flush=True)
+env=base+'managedEnvironments/namaa-austria'
+ev='2026-07-01'
+if not arm('GET',env,ev,missing=True):
+    props={'environmentMode':'WorkloadProfiles','workloadProfiles':[dict(name='Consumption',workloadProfileType='Consumption')]}
+    arm('PUT',env,ev,dict(location=location,properties=props))
+envinfo=ready(env,ev)['properties']
+assert str(envinfo.get('environmentMode')).lower()!='express'
 store=group+'/providers/Microsoft.Storage/storageAccounts/'+sa
 if not arm('GET',store,sv,missing=True):
-    arm('PUT',store,sv,dict(location=location,sku={'name':'Standard_LRS'},kind='StorageV2',
+    arm('PUT',store,sv,dict(location='germanywestcentral',sku={'name':'Standard_LRS'},kind='StorageV2',
       properties=dict(allowBlobPublicAccess=False,minimumTlsVersion='TLS1_2',supportsHttpsTrafficOnly=True,accessTier='Hot')))
 ready(store,sv)
 arm('PUT',store+'/blobServices/default/containers/lessons',sv,dict(properties={'publicAccess':'None'}))
@@ -65,7 +68,7 @@ print('Private storage ready',flush=True)
 key=arm('POST',store+'/listKeys',sv)['keys'][0]['value']
 conn=f'DefaultEndpointsProtocol=https;AccountName={sa};AccountKey={key};EndpointSuffix=core.windows.net'
 accounts=arm('GET',root+'/resources','2021-04-01')['value']
-speech=next(a for a in accounts if a.get('kind')=='SpeechServices' and a['location']==location and a['sku']['name']=='F0')
+speech=next(a for a in accounts if a.get('kind')=='SpeechServices' and a['location']==speech_region and a['sku']['name']=='F0')
 speechkey=arm('POST',speech['id']+'/listKeys','2023-05-01')['key1']
 path=pathlib.Path(os.environ['NAMAA_ACCESS_FILE'])
 if not path.exists():
@@ -74,7 +77,7 @@ if not path.exists():
 family=path.read_text().strip()
 assert len(family)>=32
 secrets_config=[dict(name='storage',value=conn),dict(name='speech',value=speechkey)]
-variables=[dict(name='STORAGE_CONNECTION',secretRef='storage'),dict(name='AZURE_SPEECH_KEY',secretRef='speech'),dict(name='AZURE_SPEECH_REGION',value=location)]
+variables=[dict(name='STORAGE_CONNECTION',secretRef='storage'),dict(name='AZURE_SPEECH_KEY',secretRef='speech'),dict(name='AZURE_SPEECH_REGION',value=speech_region)]
 import re
 image=os.environ['NAMAA_IMAGE']
 assert re.fullmatch(r'ghcr.io/python-begginer1401/namaa-studio@sha256:[0-9a-f]{64}',image)
@@ -84,13 +87,13 @@ rule=dict(name='render',type='azure-queue',metadata={'queueName':'render','queue
           auth=[{'secretRef':'storage','triggerParameter':'connection'}])
 config=dict(secrets=secrets_config,triggerType='Event',replicaTimeout=7200,replicaRetryLimit=0,
             eventTriggerConfig=dict(replicaCompletionCount=1,parallelism=1,scale=dict(minExecutions=0,maxExecutions=1,pollingInterval=60,rules=[rule])))
-arm('PUT',job,ver,dict(location=location,properties=dict(environmentId=env,configuration=config,template=dict(containers=[worker]))))
+arm('PUT',job,ver,dict(location=location,properties=dict(environmentId=env,workloadProfileName='Consumption',configuration=config,template=dict(containers=[worker]))))
 ready(job,ver)
 print('Worker ready',flush=True)
 api=base+'containerApps/namaa-api'
 container=dict(name='api',image=image,env=variables+[dict(name='FAMILY_TOKEN',secretRef='family')],resources={'cpu':0.5,'memory':'1Gi'})
 cfg=dict(secrets=secrets_config+[dict(name='family',value=family)],ingress=dict(external=True,targetPort=8000,allowInsecure=False,transport='auto'),activeRevisionsMode='Single')
-arm('PUT',api,ver,dict(location=location,properties=dict(managedEnvironmentId=env,configuration=cfg,template=dict(containers=[container],scale=dict(minReplicas=0,maxReplicas=1)))))
+arm('PUT',api,ver,dict(location=location,properties=dict(environmentId=env,workloadProfileName='Consumption',configuration=cfg,template=dict(containers=[container],scale=dict(minReplicas=0,maxReplicas=1)))))
 url='https://'+ready(api,ver)['properties']['configuration']['ingress']['fqdn']
 print('API ready',url,flush=True)
 
