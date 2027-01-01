@@ -18,7 +18,7 @@ function button(parent,label,action){
  return b
 }
 const movie=$('movie')
-const chapters=[0,12.268,16.087,19.644,25.64,33.511]
+const chapters=[0,17.215,22.610,27.493,36.848,49.359]
 const topics=t(['المقدمة','ما هو الإخلاص؟','الإخلاص والرياء','مساعدة المحتاج','آثار الإخلاص','لنتأمل'],
  ['Introduction','What is sincerity?','Sincerity and showing off','Helping others','Effects of sincerity','Reflection'])
 chapters.forEach((time,i)=>button($('chapters'),'0'+(i+1)+'　'+topics[i],()=>{
@@ -26,9 +26,9 @@ chapters.forEach((time,i)=>button($('chapters'),'0'+(i+1)+'　'+topics[i],()=>{
  movie.play()
 }))
 const questions=[
- [19.35,'ما المقصود بالإخلاص؟',['طلب مدح الآخرين','قصد وجه الله تعالى'],1],
- [25.35,'هل ينتظر المخلص الشكر على مساعدته؟',['لا','نعم'],0],
- [33.2,'من آثار الإخلاص',['طلب الثناء','طمأنينة القلب'],1]]
+ [27.2,'ما المقصود بالإخلاص؟',['طلب مدح الآخرين','قصد وجه الله تعالى'],1],
+ [36.55,'هل ينتظر المخلص الشكر على مساعدته؟',['لا','نعم'],0],
+ [49.1,'من آثار الإخلاص',['طلب الثناء','طمأنينة القلب'],1]]
 let previous=0,results=new Map()
 movie.onseeking=()=>previous=movie.currentTime
 movie.ontimeupdate=()=>{

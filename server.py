@@ -1,4 +1,5 @@
 """One private family workspace. Provision the container and queue before startup."""
+import time
 import os, json, secrets, uuid, tempfile, datetime, re
 from pathlib import Path
 from functools import lru_cache
@@ -128,7 +129,14 @@ def process():
             scenes=[(line,(line,kind(line),[]),2 if line.endswith(('؟','?')) else .25)
                     for line in phrases(item['text'])]
             with tempfile.TemporaryDirectory() as tmp:
-                render(tmp,item,scenes,progress=update)
+                # F0 permits 20 transactions per minute. Leave room for previews.
+                last=0
+                def paced(line,voice):
+                    nonlocal last
+                    time.sleep(max(0,last+4-time.monotonic()))
+                    last=time.monotonic()
+                    return speak(line,voice)
+                render(tmp,item,scenes,synth=paced,progress=update)
                 for ext,mime in types.items():
                     name='lesson.'+ext
                     with (Path(tmp)/name).open('rb') as f:
