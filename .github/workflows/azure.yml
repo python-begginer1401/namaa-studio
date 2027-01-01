@@ -1,0 +1,39 @@
+name: Update approved Azure services
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['*.py', 'requirements.txt', 'Dockerfile']
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  update:
+    if: github.ref == 'refs/heads/main' && vars.AZURE_RELEASE_APPROVED == 'true'
+    environment: azure-production
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GROUP: ${{ vars.AZURE_GROUP }}
+      REGISTRY: ${{ vars.AZURE_REGISTRY }}
+      API: ${{ vars.AZURE_API_NAME }}
+      WORKER: ${{ vars.AZURE_JOB_NAME }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Check existing services and build tested image
+        run: |
+          set -eu
+          az containerapp show -g "$GROUP" -n "$API" -o none
+          az containerapp job show -g "$GROUP" -n "$WORKER" -o none
+          az acr login --name "$REGISTRY"
+          image="$REGISTRY.azurecr.io/namaa:$GITHUB_SHA"
+          docker build -t "$image" .
+          docker run --rm "$image" python -m unittest
+          docker push "$image"
+          az containerapp job update -g "$GROUP" -n "$WORKER" --image "$image" -o none
+          az containerapp update -g "$GROUP" -n "$API" --image "$image" -o none

@@ -79,7 +79,17 @@ for(const id of ['title','script','theme'])$(id).oninput=edit
 $('file').onchange=async()=>{
  const file=$('file').files[0]
  if(!file)return
- const content=await file.text()
+ const ext=file.name.split('.').pop().toLowerCase()
+ let content
+ if(ext==='txt')content=await file.text()
+ else{
+  if(!token)return alert(t('يتطلب هذا الملف تسجيل الدخول','Please sign in first'))
+  if(file.size>5000000||!['docx','pdf'].includes(ext))return alert(t('تعذّر استيراد الملف','Unsupported file'))
+  const r=await fetch(api+'/import/'+ext,{method:'POST',body:file,headers:{Authorization:'Bearer '+token},redirect:'error'})
+  if(!r.ok)return alert(t('تعذّر استخراج النص','Text extraction failed'))
+  content=(await r.json()).text
+  alert(t('راجعي النص المستخرج قبل إنشاء الفيديو','Review the extracted text before generating a video'))
+ }
  if(content.length>100000)return alert(t('الملف طويل جدًا','File too long'))
  $('script').value=content
  edit()
@@ -140,6 +150,8 @@ if(/^https:\/\//.test(api)){
   if(voices.includes('ar-SA-ZariyahNeural'))$('voice').value='ar-SA-ZariyahNeural'
   await refresh()
   $('access').hidden=true
+  $('file').accept='.txt,.docx,.pdf'
+  $('file').previousElementSibling.textContent=t('استيراد مستند','Import document')
   $('make').disabled=$('listen').disabled=false
   $('notice').textContent=t('تم الاتصال','Connected')
   setInterval(guard(refresh),30000)

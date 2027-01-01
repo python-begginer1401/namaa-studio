@@ -11,8 +11,8 @@ from art import paths,palettes
 RATE=25
 
 @lru_cache(200)
-def font(size,heading=False):
-    name='Amiri' if heading else 'Noto Sans Arabic'
+def font(size,heading=False,latin=False):
+    name="Noto Sans" if latin else ("Amiri" if heading else "Noto Sans Arabic")
     file=subprocess.check_output(['fc-match','-f','%{file}',name],text=True)
     return ImageFont.truetype(file,size)
 
@@ -39,10 +39,10 @@ def board(scene,t,line,settings):
             draw.line((0,y,1280,y),'#e6ddd0')
     def write(text,x,y,size,progress=1,color=ink,width=1150,head=True):
         if not text or progress<=0:return
-        f=font(size,head and rtl)
+        f=font(size,head and rtl,not rtl)
         while f.getlength(text)>width and size>12:
             size-=2
-            f=font(size,head and rtl)
+            f=font(size,head and rtl,not rtl)
         box=draw.textbbox((0,0),text,font=f)
         w,h=box[2]-box[0]+10,box[3]-box[1]+10
         layer=Image.new('RGBA',(w,h))
@@ -65,7 +65,7 @@ def board(scene,t,line,settings):
             if len(coords)>1:
                 draw.line(coords,ink if i==0 else gold,6,joint='curve')
     title,icon,labels=scene
-    write('نماء',1190,54,39,1,gold)
+    write('نماء' if rtl else 'Namaa',1190,54,39 if rtl else 26,1,gold)
     draw.line((60,55,1080,55),gold,1)
     write(title,640,165,78,t/.27)
     draw.line((895,228,895-510*clamp((t-.25)*5),232),gold,6)

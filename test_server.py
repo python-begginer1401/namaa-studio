@@ -31,3 +31,11 @@ class ServerTest(TestCase):
         storage.return_value=(Mock(),queue)
         process()
         queue.delete_message.assert_not_called()
+
+    def test_arabic_document(self):
+        import io,zipfile
+        from documents import extract
+        f=io.BytesIO()
+        with zipfile.ZipFile(f,'w') as z:
+            z.writestr('word/document.xml','<w:p xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:t>عليه السلام</w:t></w:p>')
+        self.assertEqual(extract(f.getvalue(),'docx'),'عليه السلام')

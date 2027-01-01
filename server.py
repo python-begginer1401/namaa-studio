@@ -3,6 +3,9 @@ import os, json, secrets, uuid, tempfile, datetime, re
 from pathlib import Path
 from functools import lru_cache
 import requests
+from fastapi import Request
+from starlette.concurrency import run_in_threadpool
+from documents import extract
 from azure.storage.blob import BlobServiceClient,ContentSettings
 from azure.storage.queue import QueueClient
 from azure.core.exceptions import ResourceNotFoundError
@@ -57,6 +60,15 @@ def voices():
 def preview(item:Lesson):
     return Response(speak('مرحبًا بكم في درس اليوم.' if item.voice.startswith('ar') else
                           'Welcome to today’s lesson.',item.voice),media_type='audio/wav')
+
+@app.post('/import/{extension}')
+async def document(extension:str,request:Request):
+    data=bytearray()
+    async for chunk in request.stream():
+        if len(data)+len(chunk)>5_000_000:raise HTTPException(413)
+        data.extend(chunk)
+    try:return {'text':await run_in_threadpool(extract,data,extension)}
+    except Exception:raise HTTPException(422)
 
 @app.post('/jobs')
 def submit(item:Lesson):
