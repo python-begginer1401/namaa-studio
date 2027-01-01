@@ -86,12 +86,53 @@ edit()
 const api=window.NAMAA_API
 let token=''
 let currentPreview,poll
-$('logout').onclick=()=>location.reload()
+// Store an encrypted credential only after a successful family login.
+async function deviceStore(action,record){
+ const db=await new Promise((resolve,reject)=>{
+  const req=indexedDB.open('namaa-studio-device-v1',1)
+  req.onupgradeneeded=()=>req.result.createObjectStore('login')
+  req.onsuccess=()=>resolve(req.result)
+  req.onerror=()=>reject(req.error)
+ })
+ try{
+  return await new Promise((resolve,reject)=>{
+   const tx=db.transaction('login',action==='read'?'readonly':'readwrite')
+   const store=tx.objectStore('login')
+   const op=action==='read'?store.get(api):action==='save'?store.put(record,api):store.delete(api)
+   tx.oncomplete=()=>resolve(op.result)
+   tx.onabort=()=>reject(tx.error)
+  })
+ }finally{db.close()}
+}
+async function saveLogin(value){
+ const key=await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt'])
+ const iv=crypto.getRandomValues(new Uint8Array(12))
+ const data=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(value))
+ await deviceStore('save',{key,iv,data})
+}
+async function readLogin(){
+ const saved=await deviceStore('read')
+ if(!saved)return ''
+ return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:saved.iv},saved.key,saved.data))
+}
+const tabs=typeof BroadcastChannel==='function'?new BroadcastChannel('namaa-studio-auth'):null
+if(tabs)tabs.onmessage=()=>location.reload()
+window.addEventListener('pageshow',event=>{if(event.persisted)location.reload()})
+$('logout').onclick=async()=>{
+ try{await deviceStore('clear')}
+ catch{alert(t('امسحي بيانات الموقع لإزالة تسجيل الدخول المحفوظ','Clear site data to remove the saved login'))}
+ tabs?.postMessage('logout')
+ location.reload()
+}
 const voiceNames={'ar-SA-ZariyahNeural':'زريّة · السعودية','ar-IQ-RanaNeural':'رنا · العراق','ar-EG-SalmaNeural':'سلمى · مصر','ar-AE-FatimaNeural':'فاطمة · الإمارات','ar-KW-NouraNeural':'نورة · الكويت','ar-LB-LaylaNeural':'ليلى · لبنان'}
 $('listen').disabled=true
 $('notice').textContent=t('خدمة إنشاء الفيديو غير متصلة حاليًا. يمكنكِ تجربة رفع النص ومعاينته فقط. لن يُحفظ عند إغلاق الصفحة.','Preview available. New video creation requires the cloud service. Closing this page clears the draft.')
 async function request(path,method='GET',data){
  const r=await fetch(api+path,{method,headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(data),cache:'no-store',redirect:'error'})
+ if([401,403].includes(r.status)){
+  await deviceStore('clear').catch(()=>{})
+  if(!$('logout').hidden)location.reload()
+ }
  if(!r.ok)throw Error(String(r.status))
  return r
 }
@@ -146,11 +187,13 @@ async function refresh(){
  }
 }
 if(/^https:\/\//.test(api)){
- $('access').hidden=false
- $('notice').textContent=t('أدخلي رمز العائلة لإنشاء الفيديو وفتح دروسكِ','Enter your family key to create videos and open your library')
- $('access').onsubmit=guard(async e=>{
-  e.preventDefault()
-  token=e.target.elements[0].value.trim()
+ const form=$('access')
+ const submit=form.querySelector('button')
+ const prompt=t('أدخلي رمز العائلة لإنشاء الفيديو وفتح دروسكِ','Enter your family key to create videos and open your library')
+ async function login(value,restore){
+  submit.disabled=true
+  token=value
+  try{
   $('notice').textContent=t('جارٍ الاتصال بالخدمة. قد تستغرق البداية دقيقة.','Connecting. The first request may take a minute.')
   const voices=await (await request('/voices')).json()
   $('voice').replaceChildren(...voices.map(v=>new Option(t(voiceNames[v]||v,v),v)))
@@ -163,8 +206,30 @@ if(/^https:\/\//.test(api)){
   $('file').previousElementSibling.textContent=t('استيراد مستند','Import document')
   $('make').disabled=$('listen').disabled=false
   $('notice').textContent=t('اختاري ملفًا أو الصقي النص ثم اضغطي إنشاء الفيديو. سيظهر الفيديو في دروسي.','Choose a file or paste text, then select Create video. Find the result in My lessons.')
+
+  if(!restore&&$('remember').checked){
+   try{await saveLogin(value)}
+   catch{$('notice').textContent=t('تم تسجيل الدخول لكن تعذّر حفظه على هذا الجهاز','Signed in, but this browser could not remember you.')}
+  }
+  form.reset()
   $('logout').hidden=false
-  e.target.reset()
+  }catch(err){
+   token=''
+   form.hidden=false
+   $('notice').textContent=['401','403'].includes(err.message)?t('تحققي من رمز العائلة وحاولي مجددًا','Check your family key and try again.'):t('تعذّر الاتصال. أعيدي تحميل الصفحة للمحاولة من جديد.','Unable to connect. Reload to try again.')
+  }finally{submit.disabled=false}
+ }
+ form.onsubmit=async e=>{
+  e.preventDefault()
+  submit.disabled=true
+  if(!$('remember').checked)await deviceStore('clear').catch(()=>{})
+  await login(form.elements.family.value.trim(),false)
+ }
+ $('notice').textContent=t('جارٍ التحقق من تسجيل الدخول…','Checking sign-in…')
+ readLogin().catch(()=>'').then(value=>{
+  if(value)return login(value,true)
+  form.hidden=false
+  $('notice').textContent=prompt
  })
 }
 $('listen').onclick=guard(async()=>{

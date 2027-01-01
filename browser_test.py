@@ -29,3 +29,31 @@ with sync_playwright() as p:
         page.screenshot(path=f'layout-{width}.png',full_page=True)
         page.close()
     browser.close()
+
+# Isolated origin and test-only credentials. No live family data in CI.
+with sync_playwright() as p:
+    browser=p.chromium.launch()
+    page=browser.new_page()
+    def serve(route):
+        from urllib.parse import urlsplit
+        path=urlsplit(route.request.url).path
+        if path=='/config.js':
+            return route.fulfill(content_type='application/javascript',body="window.NAMAA_API='https://studio.test'")
+        if path in ['/voices','/jobs']:
+            if route.request.headers.get('authorization')!='Bearer test-only':
+                return route.fulfill(status=403)
+            return route.fulfill(json=['ar-SA-ZariyahNeural'] if path=='/voices' else [])
+        return route.fulfill(path='dist/'+(path.lstrip('/') or 'index.html'))
+    page.route('https://studio.test/**',serve)
+    page.goto('https://studio.test/')
+    for remember in (True,False):
+        page.locator('#access input[type=password]').fill('test-only')
+        page.locator('#remember').set_checked(remember)
+        page.click('#access button')
+        page.wait_for_selector('#logout')
+        page.reload()
+        if remember:
+            page.wait_for_selector('#logout')
+            page.click('#logout')
+        page.wait_for_selector('#access')
+    browser.close()
