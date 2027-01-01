@@ -1,0 +1,26 @@
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+with sync_playwright() as p:
+    browser=p.chromium.launch()
+    for width in (390,820,1440):
+        page=browser.new_page(viewport={'width':width,'height':900})
+        errors=[]
+        page.on('pageerror',lambda exc:errors.append(str(exc)))
+        page.goto(Path('public/index.html').resolve().as_uri())
+        page.wait_for_selector('#chapters button')
+        assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+        page.fill('#script','السلام عليكم')
+        assert '2' in page.inner_text('#count')
+        page.click('#chapters button:nth-child(3)')
+        page.wait_for_selector('dialog[open]',timeout=12000)
+        assert page.eval_on_selector('video','v=>v.paused')
+        page.click('#answers button:nth-child(2)')
+        assert '1 / 3' in page.inner_text('#score')
+        page.click('#resume')
+        page.click('#language')
+        page.wait_for_selector('html[lang=en]')
+        assert not errors,errors
+        page.screenshot(path=f'layout-{width}.png',full_page=True)
+        page.close()
+    browser.close()
