@@ -6,38 +6,38 @@
 <body>
 <aside>
 <header><svg width="52" height="52" viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M28 47Q21 37 4 37V16Q21 18 28 30Q35 18 52 16V37Q35 37 28 47ZM28 47V30M9 44Q19 43 28 51Q37 43 47 44"/><path fill="#b49a70" stroke="none" d="M28 23Q17 13 29 2Q39 11 28 23"/></svg><div>نماء<small>NAMAA STUDIO</small></div></header>
-<nav><a href="#sample" data-en="▶ Sample lesson">▷ الدرس التفاعلي</a><a href="#create" data-en="＋ New lesson">＋ إنشاء درس</a><a href="#library" data-en="▤ My lessons">▤ دروسي</a><a href="#design" data-en="◈ Themes & voices">◈ القوالب والأصوات</a></nav>
+<nav><a href="#create" data-en="＋ New lesson">＋ إنشاء درس</a><a href="#library" data-en="▤ My lessons">▤ دروسي</a><a href="#design" data-en="◈ Themes & voices">◈ القوالب والأصوات</a><a href="#sample" data-en="▶ Sample lesson">▷ الدرس التفاعلي</a></nav>
 <button id="language">English</button></aside>
 <main>
+<section id="create">
+<div class="eyebrow" data-en="CREATION STUDIO   /   01">استوديو الإنشاء　 /　 ٠١</div>
+<h1 data-en="Turn your lesson into a video">حوّلي درسكِ إلى فيديو</h1>
+<p id="notice" role="status"></p>
+<div class="grid">
+<article><label class="file"><span data-en="Choose a text file · TXT">اختاري ملف الدرس من جهازكِ · TXT</span><input hidden type="file" accept=".txt" id="file"></label>
+<label for="script" data-en="Or paste the lesson here">أو الصقي نص الدرس هنا</label><textarea dir="auto" id="script" rows="11" maxlength="100000"></textarea>
+<div class="row"><output id="count"></output></div>
+<label for="title" data-en="Title (optional)">عنوان الدرس (اختياري)</label><input id="title" type="text" maxlength="150"><details><summary data-en="Review phrases">معاينة العبارات</summary><ol id="phrases"></ol></details>
+</article>
+<article id="design">
+<div id="preview" dir="auto"></div>
+<label for="theme" data-en="Board theme">قالب السبورة</label><select id="theme"></select>
+<label for="voice" data-en="Narrator">صوت المعلّمة</label><select id="voice"><option>ar-SA-ZariyahNeural</option></select>
+<button id="listen" data-en="Hear the first phrase">استمعي إلى بداية الدرس</button>
+<p><label><input type="checkbox" id="pen" checked> <span data-en="Animated pen">قلم متحرك</span></label>　<label><input type="checkbox" id="captions" checked> <span data-en="Captions">الترجمة النصية</span></label></p>
+<button class="primary" id="make" data-en="Create video" disabled>إنشاء الفيديو</button></article></div>
+</section>
+<section id="library"><h2 data-en="My lessons">دروسي</h2><div id="jobs"></div>
+<form id="access" hidden><input aria-label="Family key" type="password" autocomplete="current-password" required><button data-en="Sign in">دخول العائلة</button></form>
+</section>
 <section id="sample">
-<div class="eyebrow" data-en="INTERACTIVE CLASSROOM   /   01">الفصل التفاعلي　 /　 ٠١</div>
+<div class="eyebrow" data-en="INTERACTIVE CLASSROOM   /   02">الفصل التفاعلي　 /　 ٠٢</div>
 <h1 data-en="Sincerity in worship">الإخلاص في العبادة</h1>
 <div class="grid">
 <article class="player"><video id="movie" playsinline controls preload="metadata" src="./lesson.mp4"><track src="./lesson.vtt" kind="subtitles" srclang="ar" label="العربية"></video>
 <div class="row"><a download href="./lesson.mp4" data-en="↓ Download MP4">↓ تحميل الفيديو</a><a download href="./lesson.srt">SRT</a><a download href="./lesson.vtt">VTT</a><label><input id="quiz" type="checkbox" checked> <span data-en="Questions">الأسئلة</span></label></div></article>
 <article><h2 data-en="Chapters">فصول الدرس</h2><div id="chapters"></div><p id="score" aria-live="polite"></p></article></div>
 <p class="hint" data-en="Experimental Piper narration. Some words may be mispronounced.">الصوت التجريبي من Piper وقد يخطئ في نطق بعض الكلمات.</p>
-</section>
-<section id="create">
-<div class="eyebrow" data-en="CREATION STUDIO   /   02">استوديو الإنشاء　 /　 ٠٢</div>
-<h1 data-en="Create a lesson">إنشاء درس</h1>
-<p id="notice" role="status"></p>
-<div class="grid">
-<article><label for="title" data-en="Lesson title">عنوان الدرس</label><input id="title" type="text" maxlength="150">
-<label for="script" data-en="Lesson text">نص الدرس</label><textarea dir="auto" id="script" rows="11" maxlength="100000"></textarea>
-<div class="row"><label class="file"><span data-en="Import TXT">استيراد TXT</span><input hidden type="file" accept=".txt" id="file"></label><output id="count"></output></div>
-<details><summary data-en="Review phrases">معاينة العبارات</summary><ol id="phrases"></ol></details>
-</article>
-<article id="design">
-<div id="preview" dir="auto"></div>
-<label for="theme" data-en="Board theme">قالب السبورة</label><select id="theme"></select>
-<label for="voice" data-en="Narrator">صوت المعلّمة</label><select id="voice"><option>ar-SA-ZariyahNeural</option></select>
-<button id="listen" data-en="Listen to voice">استماع للصوت</button>
-<p><label><input type="checkbox" id="pen" checked> <span data-en="Animated pen">قلم متحرك</span></label>　<label><input type="checkbox" id="captions" checked> <span data-en="Captions">الترجمة النصية</span></label></p>
-<button class="primary" id="make" data-en="Create video" disabled>إنشاء الفيديو</button></article></div>
-</section>
-<section id="library"><h2 data-en="My lessons">دروسي</h2><div id="jobs"></div>
-<form id="access" hidden><input aria-label="Family key" type="password" autocomplete="current-password" required><button data-en="Sign in">دخول العائلة</button></form>
 </section>
 <dialog id="question"><form method="dialog"><h2 id="ask"></h2><div id="answers"></div><p id="feedback" role="status"></p><button id="resume" data-en="Continue">متابعة</button></form></dialog>
 </main><script src="./config.js"></script><script src="./studio.js"></script>

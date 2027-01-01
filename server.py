@@ -58,8 +58,13 @@ def voices():
 
 @app.post('/preview')
 def preview(item:Lesson):
-    return Response(speak('مرحبًا بكم في درس اليوم.' if item.voice.startswith('ar') else
-                          'Welcome to today’s lesson.',item.voice),media_type='audio/wav')
+    try:
+        lines=phrases(item.text)
+    except ValueError:
+        raise HTTPException(422)
+    if not lines:raise HTTPException(422)
+    return Response(speak(lines[0],item.voice),media_type='audio/wav',
+                    headers={'Cache-Control':'no-store'})
 
 @app.post('/import/{extension}')
 async def document(extension:str,request:Request):

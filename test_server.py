@@ -39,3 +39,9 @@ class ServerTest(TestCase):
         with zipfile.ZipFile(f,'w') as z:
             z.writestr('word/document.xml','<w:p xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:t>عليه السلام</w:t></w:p>')
         self.assertEqual(extract(f.getvalue(),'docx'),'عليه السلام')
+
+    @patch('server.speak',return_value=b'audio')
+    def test_only_opening_is_previewed(self,speech):
+        from server import preview
+        preview(Lesson(text='السلام عليكم. مرحبا بكم.'))
+        speech.assert_called_once_with('السلام عليكم.','ar-SA-ZariyahNeural')

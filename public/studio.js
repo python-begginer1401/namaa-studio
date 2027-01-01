@@ -97,8 +97,9 @@ $('file').onchange=async()=>{
 edit()
 const api=window.NAMAA_API
 let token=''
+let currentPreview
 $('listen').disabled=true
-$('notice').textContent=t('المعاينة متاحة. إنشاء فيديو جديد يتطلب اتصال الخدمة السحابية. لا يُحفظ النص عند إغلاق الصفحة.','Preview available. New video creation requires the cloud service. Closing this page clears the draft.')
+$('notice').textContent=t('خدمة إنشاء الفيديو غير متصلة حاليًا. يمكنكِ تجربة رفع النص ومعاينته فقط. لن يُحفظ عند إغلاق الصفحة.','Preview available. New video creation requires the cloud service. Closing this page clears the draft.')
 async function request(path,method='GET',data){
  const r=await fetch(api+path,{method,headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(data),cache:'no-store',redirect:'error'})
  if(!r.ok)throw Error(String(r.status))
@@ -158,8 +159,9 @@ if(/^https:\/\//.test(api)){
  })
 }
 $('listen').onclick=guard(async()=>{
- const r=await request('/preview','POST',{text:'preview',voice:$('voice').value})
- const sound=new Audio(URL.createObjectURL(await r.blob()))
+ const r=await request('/preview','POST',{text:$('script').value.trim()||t('مرحبًا بكم في درس اليوم.','Welcome to today’s lesson.'),voice:$('voice').value})
+ if(currentPreview)currentPreview.pause()
+ const sound=currentPreview=new Audio(URL.createObjectURL(await r.blob()))
  sound.onended=()=>URL.revokeObjectURL(sound.src)
  await sound.play()
 })
