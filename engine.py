@@ -88,7 +88,7 @@ def board(scene,t,line,settings):
 
 def speak(line,voice):
     region=os.environ.get('AZURE_SPEECH_REGION','germanywestcentral')
-    ssml=f'<speak version="1.0" xml:lang="{voice[:5]}"><voice name="{voice}">{escape(line)}</voice></speak>'
+    ssml=f'<speak version="1.0" xml:lang="{voice[:5]}"><voice name="{voice}"><prosody rate="-8%">{escape(line)}</prosody></voice></speak>'
     r=requests.post(f'https://{region}.tts.speech.microsoft.com/cognitiveservices/v1',
         headers={'Ocp-Apim-Subscription-Key':os.environ['AZURE_SPEECH_KEY'],
         'Content-Type':'application/ssml+xml','X-Microsoft-OutputFormat':'riff-24khz-16bit-mono-pcm',

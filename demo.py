@@ -1,14 +1,9 @@
-import io,wave
-from piper import PiperVoice
 from engine import render
-voice=PiperVoice.load('/tmp/model.onnx')
-spoken=iter(open("speech.txt").read().splitlines())
-from piper.config import SynthesisConfig
+from pathlib import Path
+
+index=iter(range(12))
 def synth(text,_):
-    buf=io.BytesIO()
-    with wave.open(buf,'wb') as f:
-        voice.synthesize_wav(next(spoken),f,syn_config=SynthesisConfig(length_scale=1.2,noise_scale=.35,noise_w_scale=.4))
-    return buf.getvalue()
+    return Path(f'/fixture/{next(index)}.wav').read_bytes()
 
 intro=('الإخلاص في العبادة','book',[])
 segments=[
