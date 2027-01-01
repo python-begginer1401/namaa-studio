@@ -29,7 +29,7 @@ The image workflow publishes tested images to GHCR. Normal pushes do not provisi
 
 ## Cost checks
 
-The demo MP4 occupies 1,184,986 bytes. The 62.36-second sample used GitHub-hosted test infrastructure with 12 prerecorded Azure Speech F0 phrases. Azure CPU time, memory peaks, storage transactions and account balances remain unmeasured.
+The demo MP4 occupies 1,221,181 bytes. The 62.36-second sample used GitHub-hosted test infrastructure with 12 prerecorded Azure Speech F0 phrases. Azure CPU time, memory peaks, storage transactions and account balances remain unmeasured.
 
 [Consumption pricing](https://azure.microsoft.com/en-us/pricing/details/container-apps/) lists monthly subscription grants of 180,000 vCPU-seconds, 360,000 GiB-seconds and two million requests. For example, a 60-second job allocated one vCPU and 2 GiB uses 60 vCPU-seconds and 120 GiB-seconds. This is an illustration, not a benchmark. Include API usage and retries. Check [Speech pricing](https://azure.microsoft.com/en-us/pricing/details/cognitive-services/speech-services/) by tier and characters including previews, [Blob storage](https://azure.microsoft.com/en-us/pricing/details/storage/blobs/) by redundancy, retained size, transactions and transfer, plus queue polling, logging, registry and network charges. Student credits are not a free allowance.
 
