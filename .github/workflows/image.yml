@@ -1,0 +1,24 @@
+name: Publish server image
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['*.py', 'Dockerfile', 'requirements.txt', '.github/workflows/image.yml']
+permissions:
+  contents: read
+  packages: write
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test and publish source-only image
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          image=ghcr.io/python-begginer1401/namaa-studio:$GITHUB_SHA
+          docker build --label org.opencontainers.image.source=https://github.com/python-begginer1401/namaa-studio -t "$image" .
+          docker run --rm "$image" python -m unittest
+          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker push "$image"
