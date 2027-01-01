@@ -14,6 +14,8 @@ The studio opens directly on the upload form. No sample or quiz is served. The e
 
 The Verify workflow builds the Docker image, runs Python tests and exercises TXT and DOCX upload, language switching and horizontal overflow in Chromium. Pages deploys the allow-listed studio files from main. No production rendering runs on GitHub.
 
+The worker prefetches up to two clips in order, reuses up to twelve recent phrases within the job, and allows sixteen speech requests per 61 seconds per worker. Frame and shaped text caches are in memory only. The browser checks active jobs every five seconds while visible.
+
 The generic planner splits punctuation and classifies a few keywords. The authenticated API supports TXT, DOCX and text PDF imports (review extracted Arabic, no OCR), a shared family token, voice discovery and preview, status, deletion and downloads. Missing production work includes independent accounts and recovery, protected drafts, checkpointed long renders, and limits on authenticated use. No cost ceiling is enforced in code. The deployment uses the approved student subscription with spending protection enabled.
 
 ## Cloud deployment contract
@@ -44,6 +46,6 @@ Germany West Central [retail list](https://prices.azure.com/api/retail/prices) i
 |10,000 Hot writes / reads|0.054 / 0.0043|
 |10,000 queue v2 LRS operations|0.004|
 
-One poll per minute implies 43,200 polls per 30 days, or about $0.0173 for a single operation per poll. In Austria East, one hundred active 60-second executions at one CPU and 2 GiB would cost about $0.234 before grant coverage at the checked $0.000031/vCPU-second and $0.000004/GiB-second rates. Full API and worker usage, stored media and downloads vary. F0 standard neural voices have a monthly 500,000 character grant. The $1/month target is not enforced. Keep the subscription spending limit enabled. No paid registry is required for the GHCR image.
+One poll every ten seconds implies 259,200 polls per 30 days, or about $0.104 for a single operation per poll. Actual operations may vary. In Austria East, one hundred active 60-second executions at one CPU and 2 GiB would cost about $0.234 before grant coverage at the checked $0.000031/vCPU-second and $0.000004/GiB-second rates. Full API and worker usage, stored media and downloads vary. F0 standard neural voices have a monthly 500,000 character grant. The $1/month target is not enforced. Keep the subscription spending limit enabled. No paid registry is required for the GHCR image.
 
 The optional bootstrap in deploy/provision.py uses azure-identity and requests. It requires explicit approval via NAMAA_DEPLOY, an absolute NAMAA_ACCESS_FILE outside the checkout for the family password and a reviewed NAMAA_IMAGE digest. Retain the access file securely and avoid running the bootstrap again to update code. It is scoped to the student subscription and creates a dedicated resource group. The optional OIDC workflow can update the existing image when an authorized tenant federation exists. It stays disabled by default.

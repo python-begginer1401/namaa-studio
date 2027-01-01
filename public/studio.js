@@ -139,12 +139,35 @@ async function request(path,method='GET',data){
 function guard(fn){return async e=>{
  try{await fn(e)}catch(err){$('notice').textContent=t('تعذّر إتمام الطلب ','Request failed ')+err.message}
 }}
-async function refresh(){
- const jobs=await (await request('/jobs')).json()
+let library=[],version=0
+const active=job=>['queued','rendering'].includes(job.status)
+async function refresh(partial=false){
+ const current=++version
  clearTimeout(poll)
- if(jobs.some(j=>['queued','rendering'].includes(j.status)))poll=setTimeout(guard(refresh),15000)
+ let jobs
+ try{
+  if(partial){
+   jobs=await Promise.all(library.map(async job=>active(job)?
+    (await request('/jobs/'+job.id)).json():job))
+  }else jobs=await (await request('/jobs')).json()
+ }catch(error){
+  if(current===version&&partial){
+   $('notice').textContent=t('جارٍ إعادة الاتصال لتحديث حالة الفيديو','Reconnecting to check video status')
+   poll=setTimeout(guard(()=>refresh(false)),10000)
+   return
+  }
+  if(current===version&&library.some(active))poll=setTimeout(guard(()=>refresh(false)),15000)
+  throw error
+ }
+ if(current!==version)return
+ if(jobs.some(active)&&!document.hidden)poll=setTimeout(()=>refresh(true),5000)
+ if(partial&&jobs.every((j,i)=>j.status===library[i].status&&j.progress===library[i].progress))return
+ if(partial&&jobs.some((j,i)=>j.status==='ready'&&active(library[i]))){
+  $('notice').textContent=t('الفيديو جاهز للتحميل من دروسي','Your video is ready in My lessons')
+ }
+ library=jobs
  $('jobs').replaceChildren()
- if(jobs.some(j=>['queued','rendering'].includes(j.status))){
+ if(jobs.some(active)){
   const note=document.createElement('p')
   note.textContent=t('يمكنكِ إغلاق الصفحة والعودة لاحقًا. يستمر إنشاء الفيديو على السحابة.','You can close the page. Rendering continues in the cloud.')
   $('jobs').append(note)
@@ -153,6 +176,13 @@ async function refresh(){
   const base='/jobs/'+job.id
   const card=document.createElement('article')
   card.textContent=job.title+' · '+(t({ready:'مكتمل',failed:'تعذّر الإنشاء',queued:'بالانتظار',rendering:'قيد الإنشاء'}, {})[job.status]||job.status)+' '+job.progress+'%'
+  if(active(job)){
+   const bar=document.createElement('progress')
+   bar.max=100
+   bar.value=job.progress
+   bar.setAttribute('aria-label',t('تقدم إنشاء الفيديو','Video progress'))
+   card.append(bar)
+  }
   const row=document.createElement('div')
   row.className='row'
   card.append(row)
@@ -187,6 +217,10 @@ async function refresh(){
  }
 }
 if(/^https:\/\//.test(api)){
+ document.addEventListener('visibilitychange',()=>{
+  clearTimeout(poll)
+  if(!document.hidden&&token&&!$('logout').hidden)guard(()=>refresh())()
+ })
  // Accept a private link only in the fragment. Remove it before any API calls.
  function takeInvite(){
   if(!location.hash.startsWith('#join='))return ''
@@ -204,12 +238,11 @@ if(/^https:\/\//.test(api)){
   form.hidden=true
   try{
   $('notice').textContent=t('جارٍ الاتصال بالخدمة. قد تستغرق البداية دقيقة.','Connecting. The first request may take a minute.')
-  const voices=await (await request('/voices')).json()
+  const [voices]=await Promise.all([request('/voices').then(r=>r.json()),refresh()])
   $('voice').replaceChildren(...voices.map(v=>new Option(t(voiceNames[v]||v,v),v)))
   const preferred=localStorage.getItem('namaa.voice')||'ar-SA-ZariyahNeural'
   if(voices.includes(preferred))$('voice').value=preferred
   $('voice').onchange=()=>localStorage.setItem('namaa.voice',$('voice').value)
-  await refresh()
   $('access').hidden=true
   $('file').accept='.txt,.docx,.pdf'
   $('file').previousElementSibling.textContent=t('استيراد مستند','Import document')
@@ -257,7 +290,9 @@ $('make').onclick=guard(async()=>{
  if(!$('script').value.trim())return $('script').focus()
  $('make').disabled=true
  try{
-  await request('/jobs','POST',{title:$('title').value||$('script').value.trim().slice(0,50),text:$('script').value,theme:+$('theme').value,voice:$('voice').value,pen:$('pen').checked,captions:$('captions').checked})
+  const submitted=await request('/jobs','POST',{title:$('title').value||$('script').value.trim().slice(0,50),text:$('script').value,theme:+$('theme').value,voice:$('voice').value,pen:$('pen').checked,captions:$('captions').checked})
+  const {id}=await submitted.json()
+  library.unshift({id,status:'queued',progress:0,title:$('title').value||$('script').value.trim().slice(0,50)})
   await refresh()
   $('notice').textContent=t('تم استلام الدرس. يمكنكِ إغلاق الصفحة والعودة إلى دروسي لاحقًا.','Submitted. You can close the page and return to My lessons later.')
   location.hash='library'
