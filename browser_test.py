@@ -40,14 +40,14 @@ with sync_playwright() as p:
         if path=='/config.js':
             return route.fulfill(content_type='application/javascript',body="window.NAMAA_API='https://studio.test'")
         if path in ['/voices','/jobs']:
-            if route.request.headers.get('authorization')!='Bearer test-only':
+            if route.request.headers.get('authorization')!='Bearer '+'x'*43:
                 return route.fulfill(status=403)
             return route.fulfill(json=['ar-SA-ZariyahNeural'] if path=='/voices' else [])
         return route.fulfill(path='dist/'+(path.lstrip('/') or 'index.html'))
     page.route('https://studio.test/**',serve)
     page.goto('https://studio.test/')
     for remember in (True,False):
-        page.locator('#access input[type=password]').fill('test-only')
+        page.locator('#access input[type=password]').fill('x'*43)
         page.locator('#remember').set_checked(remember)
         page.click('#access button')
         page.wait_for_selector('#logout')
@@ -56,4 +56,11 @@ with sync_playwright() as p:
             page.wait_for_selector('#logout')
             page.click('#logout')
         page.wait_for_selector('#access')
+    page.goto('https://studio.test/?en#join='+'x'*43)
+    page.wait_for_selector('#logout')
+    assert '#' not in page.url
+    page.reload()
+    page.wait_for_selector('#logout')
+    page.click('#logout')
+    page.wait_for_selector('#access')
     browser.close()

@@ -187,12 +187,21 @@ async function refresh(){
  }
 }
 if(/^https:\/\//.test(api)){
+ // Accept a private link only in the fragment. Remove it before any API calls.
+ function takeInvite(){
+  if(!location.hash.startsWith('#join='))return ''
+  const value=location.hash.slice(6)
+  history.replaceState(null,'',location.pathname+location.search)
+  return /^[A-Za-z0-9_-]{43}$/.test(value)?value:''
+ }
+ const invite=takeInvite()
  const form=$('access')
  const submit=form.querySelector('button')
- const prompt=t('أدخلي رمز العائلة لإنشاء الفيديو وفتح دروسكِ','Enter your family key to create videos and open your library')
+ const prompt=t('افتحي رابطكِ الخاص للدخول تلقائيًا، أو استخدمي رمز العائلة','Open your private link to sign in automatically, or use your family key')
  async function login(value,restore){
   submit.disabled=true
   token=value
+  form.hidden=true
   try{
   $('notice').textContent=t('جارٍ الاتصال بالخدمة. قد تستغرق البداية دقيقة.','Connecting. The first request may take a minute.')
   const voices=await (await request('/voices')).json()
@@ -226,7 +235,12 @@ if(/^https:\/\//.test(api)){
   await login(form.elements.family.value.trim(),false)
  }
  $('notice').textContent=t('جارٍ التحقق من تسجيل الدخول…','Checking sign-in…')
- readLogin().catch(()=>'').then(value=>{
+ window.addEventListener('hashchange',()=>{
+  const value=takeInvite()
+  if(value&&$('logout').hidden&&!submit.disabled)login(value,false)
+ })
+ if(invite)login(invite,false)
+ else readLogin().catch(()=>'').then(value=>{
   if(value)return login(value,true)
   form.hidden=false
   $('notice').textContent=prompt
