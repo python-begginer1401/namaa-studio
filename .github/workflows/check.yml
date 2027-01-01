@@ -16,7 +16,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: pip install playwright && playwright install chromium
-      - run: python browser_test.py
+      - run: bash build.sh && python browser_test.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:

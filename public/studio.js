@@ -81,14 +81,38 @@ $('file').onchange=async()=>{
  if(!file)return
  const ext=file.name.split('.').pop().toLowerCase()
  let content
- if(ext==='txt')content=await file.text()
- else{
-  if(!token)return alert(t('يتطلب هذا الملف تسجيل الدخول','Please sign in first'))
-  if(file.size>5000000||!['docx','pdf'].includes(ext))return alert(t('تعذّر استيراد الملف','Unsupported file'))
-  const r=await fetch(api+'/import/'+ext,{method:'POST',body:file,headers:{Authorization:'Bearer '+token},redirect:'error'})
-  if(!r.ok)return alert(t('تعذّر استخراج النص','Text extraction failed'))
-  content=(await r.json()).text
-  alert(t('راجعي النص المستخرج قبل إنشاء الفيديو','Review the extracted text before generating a video'))
+ try{
+  if(file.size>5000000)throw Error()
+  if(ext==='txt')content=await file.text()
+  else if(ext==='docx'){
+   const data=fflate.unzipSync(new Uint8Array(await file.arrayBuffer()),{
+    filter:entry=>entry.name==='word/document.xml'&&entry.originalSize<8000000
+   })['word/document.xml']
+   if(!data)throw Error()
+   const xml=new DOMParser().parseFromString(new TextDecoder().decode(data),'application/xml')
+   const ns='http://schemas.openxmlformats.org/wordprocessingml/2006/main'
+   content=[...xml.getElementsByTagNameNS(ns,'p')].map(p=>
+    [...p.getElementsByTagNameNS(ns,'t')].map(n=>n.textContent).join('')
+   ).join('\n')
+  }else if(ext==='pdf'){
+   const pdfjs=await import('./vendor/pdf.min.mjs')
+   pdfjs.GlobalWorkerOptions.workerSrc=new URL('./vendor/pdf.worker.min.mjs',location.href).href
+   const pdf=await pdfjs.getDocument({data:await file.arrayBuffer(),isEvalSupported:false}).promise
+   try{
+    if(pdf.numPages>100)throw Error()
+    const pages=[]
+    for(let i=1;i<=pdf.numPages;i++){
+     const page=await pdf.getPage(i)
+     const result=await page.getTextContent()
+     pages.push(result.items.map(item=>item.str+(item.hasEOL?'\n':' ')).join(''))
+    }
+    content=pages.join('\n')
+   }finally{await pdf.destroy()}
+   alert(t('راجعي ترتيب النص المستخرج من ملف PDF','Check the extracted PDF text order'))
+  }else throw Error()
+  if(!content.trim())throw Error()
+ }catch{
+  return alert(t('تعذّرت قراءة الملف. الصقي النص مباشرةً.','Could not read this file. Paste the text directly.'))
  }
  if(content.length>100000)return alert(t('الملف طويل جدًا','File too long'))
  $('script').value=content

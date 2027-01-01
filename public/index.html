@@ -14,7 +14,7 @@
 <h1 data-en="Turn your lesson into a video">حوّلي درسكِ إلى فيديو</h1>
 <p id="notice" role="status"></p>
 <div class="grid">
-<article><label class="file"><span data-en="Choose a text file · TXT">اختاري ملف الدرس من جهازكِ · TXT</span><input hidden type="file" accept=".txt" id="file"></label>
+<article><label class="file"><span data-en="Choose a file · TXT, DOCX, PDF">اختاري ملف الدرس من جهازكِ · TXT, DOCX, PDF</span><input hidden type="file" accept=".txt,.docx,.pdf" id="file"></label>
 <label for="script" data-en="Or paste the lesson here">أو الصقي نص الدرس هنا</label><textarea dir="auto" id="script" rows="11" maxlength="100000"></textarea>
 <div class="row"><output id="count"></output></div>
 <label for="title" data-en="Title (optional)">عنوان الدرس (اختياري)</label><input id="title" type="text" maxlength="150"><details><summary data-en="Review phrases">معاينة العبارات</summary><ol id="phrases"></ol></details>
@@ -40,5 +40,5 @@
 <p class="hint" data-en="Experimental Piper narration. Some words may be mispronounced.">الصوت التجريبي من Piper وقد يخطئ في نطق بعض الكلمات.</p>
 </section>
 <dialog id="question"><form method="dialog"><h2 id="ask"></h2><div id="answers"></div><p id="feedback" role="status"></p><button id="resume" data-en="Continue">متابعة</button></form></dialog>
-</main><script src="./config.js"></script><script src="./studio.js"></script>
+</main><script src="./vendor/fflate.js"></script><script src="./config.js"></script><script src="./studio.js"></script>
 </body></html>
