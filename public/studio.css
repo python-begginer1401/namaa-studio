@@ -45,3 +45,7 @@ dialog::backdrop{background:#102f28aa}
 #access button{color:white;background:#23483e}
 #logout{margin:0 0 14px auto;font-size:15px}
 #privateMovie{max-width:850px}
+header{font:bold 25px/1.4 'Geeza Pro',Georgia,serif;gap:8px}
+header svg{flex-shrink:0;width:42px}
+@media(max-width:1060px){header{font-size:22px;justify-content:flex-start;padding-inline-start:10px}}
+@media(max-width:520px){header{font-size:19px}header svg{width:34px}#language{margin:18px 0}}

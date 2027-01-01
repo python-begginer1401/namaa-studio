@@ -65,8 +65,9 @@ def board(scene,t,line,settings):
             if len(coords)>1:
                 draw.line(coords,ink if i==0 else gold,6,joint='curve')
     title,icon,labels=scene
-    write('نماء' if rtl else 'Namaa',1190,54,39 if rtl else 26,1,gold)
-    draw.line((60,55,1080,55),gold,1)
+    brand='مختصر جامع السعادات'
+    draw.text((1230,47),brand,font=font(31,True),anchor='rm',fill=ink,direction='rtl')
+    draw.line((60,55,936,55),gold,1)
     write(title,640,165,78,t/.27)
     draw.line((895,228,895-510*clamp((t-.25)*5),232),gold,6)
     if icon in ('map','compare'):

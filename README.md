@@ -1,4 +1,4 @@
-# نماء | Namaa Studio
+# مختصر جامع السعادات
 
 [Open the Arabic lesson](https://python-begginer1401.github.io/namaa-studio/) · [English controls](https://python-begginer1401.github.io/namaa-studio/?en)
 
