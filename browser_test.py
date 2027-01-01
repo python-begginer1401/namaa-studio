@@ -8,7 +8,7 @@ with sync_playwright() as p:
         errors=[]
         page.on('pageerror',lambda exc:errors.append(str(exc)))
         page.goto(Path('dist/index.html').resolve().as_uri())
-        page.wait_for_selector('#chapters button')
+        page.wait_for_selector('#create textarea')
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
         page.set_input_files('#file',{'name':'test.txt','mimeType':'text/plain','buffer':'السلام عليكم'.encode()})
         page.wait_for_function('document.getElementById("script").value.length>0')
