@@ -20,12 +20,9 @@ with sync_playwright() as p:
             z.writestr('word/document.xml','<w:p xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:t>نماء</w:t></w:p>')
         page.set_input_files('#file',{'name':'test.docx','mimeType':'application/octet-stream','buffer':buf.getvalue()})
         page.wait_for_function('document.getElementById("script").value==="نماء"')
-        page.click('#chapters button:nth-child(3)')
-        page.wait_for_selector('dialog[open]',timeout=12000)
-        assert page.eval_on_selector('video','v=>v.paused')
-        page.click('#answers button:nth-child(2)')
-        assert '1 / 3' in page.inner_text('#score')
-        page.click('#resume')
+        assert not page.locator('dialog, #sample, #quiz, #score, #chapters, video[src]').count()
+        assert page.locator('#privateMovie').is_hidden()
+        assert page.locator('#file').count()==1
         page.click('#language')
         page.wait_for_selector('html[lang=en]')
         assert not errors,errors

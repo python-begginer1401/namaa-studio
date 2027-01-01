@@ -17,42 +17,6 @@ function button(parent,label,action){
  parent.append(b)
  return b
 }
-const movie=$('movie')
-const chapters=[0,17.215,22.610,27.493,36.848,49.359]
-const topics=t(['المقدمة','ما هو الإخلاص؟','الإخلاص والرياء','مساعدة المحتاج','آثار الإخلاص','لنتأمل'],
- ['Introduction','What is sincerity?','Sincerity and showing off','Helping others','Effects of sincerity','Reflection'])
-chapters.forEach((time,i)=>button($('chapters'),'0'+(i+1)+'　'+topics[i],()=>{
- movie.currentTime=time
- movie.play()
-}))
-const questions=[
- [27.2,'ما المقصود بالإخلاص؟',['طلب مدح الآخرين','قصد وجه الله تعالى'],1],
- [36.55,'هل ينتظر المخلص الشكر على مساعدته؟',['لا','نعم'],0],
- [49.1,'من آثار الإخلاص',['طلب الثناء','طمأنينة القلب'],1]]
-let previous=0,results=new Map()
-movie.onseeking=()=>previous=movie.currentTime
-movie.ontimeupdate=()=>{
- const now=movie.currentTime
- Array.from($('chapters').children).forEach((el,i)=>el.classList.toggle('current',now>=chapters[i]&&now<(chapters[i+1]||Infinity)))
- const q=questions.find(([time])=>time>previous&&time<=now&&!results.has(time))
- previous=now
- if(!q||!$('quiz').checked||$('question').open)return
- movie.pause()
- $('ask').textContent=q[1]
- $('answers').replaceChildren()
- $('feedback').textContent=''
- $('resume').disabled=true
- q[2].forEach((answer,i)=>button($('answers'),answer,()=>{
-  results.set(q[0],i===q[3])
-  $('feedback').textContent=i===q[3]?t('أحسنتِ','Correct'):t('الإجابة الصحيحة هي ','Correct answer is ')+q[2][q[3]]
-  for(const b of $('answers').children)b.disabled=true
-  $('resume').disabled=false
-  $('score').textContent=t('الإجابات الصحيحة ','Correct answers ')+[...results.values()].filter(Boolean).length+' / '+questions.length
- }))
- $('question').showModal()
-}
-$('question').onclose=()=>movie.play()
-movie.onended=()=>{results.clear();previous=0}
 const names=t(['السبورة البيضاء','العاجي الأنيق','الطباشيرية','دفتر الملاحظات','نور المعرفة','التعليم الحديث','الأكاديمي الداكن'],
  ['Whiteboard','Ivory','Chalkboard','Notebook','Light of knowledge','Modern','Dark academia'])
 names.forEach((name,i)=>$('theme').add(new Option(name,i)))
@@ -65,9 +29,9 @@ function edit(){
  localStorage.setItem('namaa.theme',theme)
  $('preview').style.backgroundColor='#'+['fffefa','fffbf1','163f39','fff6e6','fbf8ec','ffffff','13233d'][theme]
  $('preview').style.color=[2,6].includes(+theme)?'white':'#23483e'
- const sample=document.createElement('span')
- sample.textContent=$('title').value||text.slice(0,65)||t('من كلماتكِ تبدأ المعرفة','Knowledge begins with your words')
- $('preview').replaceChildren(sample)
+ const previewText=document.createElement('span')
+ previewText.textContent=$('title').value||text.slice(0,65)||t('معاينة الدرس','Lesson preview')
+ $('preview').replaceChildren(previewText)
  $('phrases').replaceChildren()
  for(const phrase of text.split(/(?<=[.!?؟،,؛])\s+|\n+/)){
   const li=document.createElement('li')

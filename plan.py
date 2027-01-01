@@ -28,7 +28,7 @@ def subtitles(rows,vtt=False):
 
 def kind(line):
     for pattern,name in [('آثار|الطمأنينة|صدقًا','map'),('الرياء|بين|versus','compare'),
-                         ('يساعد|شكرًا|المحتاج|help','hands'),('كيف|؟|[?]','question'),
+                         ('يساعد|شكرًا|المحتاج|help','hands'),
                          ('هو |القلب|heart','heart')]:
         if re.search(pattern,line,re.I):
             return name

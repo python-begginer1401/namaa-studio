@@ -126,7 +126,7 @@ def process():
                 receipt=queue.update_message(msg.id,receipt,visibility_timeout=600).pop_receipt
                 save(uid+'/state',{**state,'progress':int(100*index/total),
                                    'status':'ready' if index==total else 'rendering'})
-            scenes=[(line,(line,kind(line),[]),2 if line.endswith(('؟','?')) else .25)
+            scenes=[(line,(line,kind(line),[]),.25)
                     for line in phrases(item['text'])]
             with tempfile.TemporaryDirectory() as tmp:
                 # F0 permits 20 transactions per minute. Leave room for previews.

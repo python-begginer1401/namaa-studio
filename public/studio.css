@@ -8,30 +8,26 @@ small,.eyebrow{display:block;color:var(--gold);letter-spacing:2px;font:600 11px/
 a,button,.file,summary{cursor:pointer;text-decoration:none;color:var(--green);font-weight:600}
 nav a,button,select,input[type=text],input[type=password],textarea,.file{display:block;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:white;font:inherit;color:inherit}
 nav a{border:none;margin-bottom:8px}
-nav a:hover,button:hover,.file:hover,nav a:first-child,#chapters .current{background:#dce7df}
+nav a:hover,button:hover,.file:hover,nav a:first-child{background:#dce7df}
 #language{margin:26px auto}
 main{margin-inline-start:245px;padding:48px 4vw;max-width:1550px}
 section{margin-bottom:55px;scroll-margin:22px}
 h1{font: bold clamp(30px,4vw,46px)/1.4 Georgia,serif;margin:6px 0 24px}
 h2{margin:0 0 12px;font-size:22px}
 .grid{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(310px,1fr);gap:22px;align-items:start}
-article,dialog{background:white;border-radius:22px;border:1px solid var(--line);padding:24px;box-shadow:0 6px 22px #18372e06;min-width:0}
-.player{padding:10px;overflow:hidden}
+article{background:white;border-radius:22px;border:1px solid var(--line);padding:24px;box-shadow:0 6px 22px #18372e06;min-width:0}
 video{display:block;width:100%;aspect-ratio:16/9;background:#fffbf1;border-radius:14px}
 .row{justify-content:space-between;padding:12px 8px;font-size:16px}
-#chapters button,#answers button{width:100%;text-align:start;border:none;border-bottom:1px solid var(--line);font-size:17px}
-#score,.hint,#notice{font-size:16px;color:#626d66}
+#notice{font-size:16px;color:#626d66}
 #notice{background:#eee9df;padding:12px 18px;border-radius:14px}
 input[type=text],select,textarea{width:100%;margin:6px 0 16px;background:#fcfcfa}
 textarea{resize:vertical;line-height:2}
 input[type=checkbox]{width:19px;height:19px;vertical-align:middle;accent-color:var(--green)}
-.primary,.primary:hover,#resume{background:var(--green);color:white;width:100%;font-weight:bold}
+.primary,.primary:hover{background:var(--green);color:white;width:100%;font-weight:bold}
 :disabled{opacity:.55;cursor:default}
 #preview{padding:24px;min-height:140px;border-radius:14px;margin-bottom:20px;font: bold 27px/1.7 Georgia,serif;overflow-wrap:anywhere;text-align:center}
 #preview span{animation:write 2s ease both}
 @keyframes write{from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(0)}}
-dialog{color:inherit;width:min(90vw,480px)}
-dialog::backdrop{background:#102f28aa}
 #jobs article{margin-block:15px;overflow-wrap:anywhere}
 @media(max-width:1060px){aside{position:static;width:auto;padding:14px}header{margin:0;font-size:32px}nav{display:flex;overflow:auto;white-space:nowrap;margin-top:15px}nav a{margin:0;font-size:16px}#language{position:absolute;top:0;inset-inline-end:14px;font-size:14px}main{margin:0;padding:30px 4vw}}
 @media(max-width:800px){.grid{grid-template-columns:1fr}article{padding:16px}.row{gap:10px}section{margin-bottom:36px}}
