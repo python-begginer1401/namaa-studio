@@ -12,7 +12,7 @@
 <section id="create">
 <div class="eyebrow" data-en="CREATION STUDIO   /   01">استوديو الإنشاء　 /　 ٠١</div>
 <h1 data-en="Turn your lesson into a video">حوّلي درسكِ إلى فيديو</h1>
-<p id="notice" role="status"></p>
+<p id="notice" role="status"></p><form id="access" hidden><input aria-label="Family key" name="family" dir="ltr" type="password" autocomplete="current-password" required><button data-en="Sign in">دخول العائلة</button></form><button id="logout" hidden data-en="Sign out">تسجيل الخروج</button>
 <div class="grid">
 <article><label class="file"><span data-en="Choose a file · TXT, DOCX, PDF">اختاري ملف الدرس من جهازكِ · TXT, DOCX, PDF</span><input hidden type="file" accept=".txt,.docx,.pdf" id="file"></label>
 <label for="script" data-en="Or paste the lesson here">أو الصقي نص الدرس هنا</label><textarea dir="auto" id="script" rows="11" maxlength="100000"></textarea>
@@ -27,8 +27,8 @@
 <p><label><input type="checkbox" id="pen" checked> <span data-en="Animated pen">قلم متحرك</span></label>　<label><input type="checkbox" id="captions" checked> <span data-en="Captions">الترجمة النصية</span></label></p>
 <button class="primary" id="make" data-en="Create video" disabled>إنشاء الفيديو</button></article></div>
 </section>
-<section id="library"><h2 data-en="My lessons">دروسي</h2><div id="jobs"></div>
-<form id="access" hidden><input aria-label="Family key" type="password" autocomplete="current-password" required><button data-en="Sign in">دخول العائلة</button></form>
+<section id="library"><h2 data-en="My lessons">دروسي</h2><video id="privateMovie" controls playsinline hidden></video><div id="jobs"></div>
+
 </section>
 <section id="sample">
 <div class="eyebrow" data-en="INTERACTIVE CLASSROOM   /   02">الفصل التفاعلي　 /　 ٠٢</div>

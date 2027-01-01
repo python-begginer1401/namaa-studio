@@ -39,3 +39,9 @@ dialog::backdrop{background:#102f28aa}
 .file::before{content:'↑';display:block;font-size:30px;line-height:1.4}
 #count{margin-inline-start:auto}
 #make{font-size:22px;padding:14px}
+[hidden]{display:none!important}
+#access:not([hidden]){display:flex;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+#access input{flex:1;min-width:150px}
+#access button{color:white;background:#23483e}
+#logout{margin:0 0 14px auto;font-size:15px}
+#privateMovie{max-width:850px}

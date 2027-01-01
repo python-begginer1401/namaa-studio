@@ -6,3 +6,6 @@ __pycache__/
 *.vtt
 build/
 dist/
+Family-access.txt
+api-url
+*.key

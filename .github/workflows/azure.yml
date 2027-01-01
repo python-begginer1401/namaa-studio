@@ -1,21 +1,28 @@
 name: Update approved Azure services
 on:
   workflow_dispatch:
-  push:
+    inputs:
+      digest:
+        description: Verified GHCR sha256 digest
+        required: true
+        type: string
+  workflow_run:
+    workflows: ["Publish server image"]
+    types: [completed]
     branches: [main]
-    paths: ['*.py', 'requirements.txt', 'Dockerfile']
 permissions:
   contents: read
   id-token: write
 jobs:
   update:
-    if: github.ref == 'refs/heads/main' && vars.AZURE_RELEASE_APPROVED == 'true'
+    if: github.ref == 'refs/heads/main' && vars.AZURE_RELEASE_APPROVED == 'true' && (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success')
     environment: azure-production
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
       GROUP: ${{ vars.AZURE_GROUP }}
-      REGISTRY: ${{ vars.AZURE_REGISTRY }}
+      DIGEST: ${{ inputs.digest }}
+      RELEASE_SHA: ${{ github.event.workflow_run.head_sha }}
       API: ${{ vars.AZURE_API_NAME }}
       WORKER: ${{ vars.AZURE_JOB_NAME }}
     steps:
@@ -25,15 +32,16 @@ jobs:
           client-id: ${{ vars.AZURE_CLIENT_ID }}
           tenant-id: ${{ vars.AZURE_TENANT_ID }}
           subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
-      - name: Check existing services and build tested image
+      - name: Update existing services with the tested image
         run: |
           set -eu
           az containerapp show -g "$GROUP" -n "$API" -o none
           az containerapp job show -g "$GROUP" -n "$WORKER" -o none
-          az acr login --name "$REGISTRY"
-          image="$REGISTRY.azurecr.io/namaa:$GITHUB_SHA"
-          docker build -t "$image" .
-          docker run --rm "$image" python -m unittest
-          docker push "$image"
+          name=ghcr.io/python-begginer1401/namaa-studio
+          if [ -z "$DIGEST" ]; then
+            DIGEST=$(docker buildx imagetools inspect "$name:$RELEASE_SHA" --format '{{.Manifest.Digest}}')
+          fi
+          [[ "$DIGEST" =~ ^sha256:[a-f0-9]{64}$ ]]
+          image="$name@$DIGEST"
           az containerapp job update -g "$GROUP" -n "$WORKER" --image "$image" -o none
           az containerapp update -g "$GROUP" -n "$API" --image "$image" -o none

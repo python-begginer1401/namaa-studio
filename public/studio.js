@@ -121,7 +121,9 @@ $('file').onchange=async()=>{
 edit()
 const api=window.NAMAA_API
 let token=''
-let currentPreview
+let currentPreview,poll
+$('logout').onclick=()=>location.reload()
+const voiceNames={'ar-SA-ZariyahNeural':'زريّة · السعودية','ar-IQ-RanaNeural':'رنا · العراق','ar-EG-SalmaNeural':'سلمى · مصر','ar-AE-FatimaNeural':'فاطمة · الإمارات','ar-KW-NouraNeural':'نورة · الكويت','ar-LB-LaylaNeural':'ليلى · لبنان'}
 $('listen').disabled=true
 $('notice').textContent=t('خدمة إنشاء الفيديو غير متصلة حاليًا. يمكنكِ تجربة رفع النص ومعاينته فقط. لن يُحفظ عند إغلاق الصفحة.','Preview available. New video creation requires the cloud service. Closing this page clears the draft.')
 async function request(path,method='GET',data){
@@ -134,6 +136,8 @@ function guard(fn){return async e=>{
 }}
 async function refresh(){
  const jobs=await (await request('/jobs')).json()
+ clearTimeout(poll)
+ if(jobs.some(j=>['queued','rendering'].includes(j.status)))poll=setTimeout(guard(refresh),15000)
  $('jobs').replaceChildren()
  for(const job of jobs){
   const base='/jobs/'+job.id
@@ -144,6 +148,14 @@ async function refresh(){
   card.append(row)
   $('jobs').append(card)
   if(job.status==='ready'){
+   button(row,t('مشاهدة','Play'),guard(async()=>{
+    const player=$('privateMovie')
+    if(player.src)URL.revokeObjectURL(player.src)
+    player.src=URL.createObjectURL(await (await request(base+'/mp4')).blob())
+    player.hidden=false
+    player.scrollIntoView({block:'center'})
+    await player.play()
+   }))
    for(const ext of ['mp4','srt','vtt'])button(row,'↓ '+ext,guard(async()=>{
     const a=document.createElement('a')
     a.href=URL.createObjectURL(await (await request(base+'/'+ext)).blob())
@@ -166,20 +178,23 @@ async function refresh(){
 }
 if(/^https:\/\//.test(api)){
  $('access').hidden=false
- $('notice').textContent=t('سجّلي الدخول من دروسي للإنشاء','Sign in under My lessons to create videos')
+ $('notice').textContent=t('أدخلي رمز العائلة لإنشاء الفيديو وفتح دروسكِ','Enter your family key to create videos and open your library')
  $('access').onsubmit=guard(async e=>{
   e.preventDefault()
-  token=e.target.elements[0].value
+  token=e.target.elements[0].value.trim()
   const voices=await (await request('/voices')).json()
-  $('voice').replaceChildren(...voices.map(v=>new Option(v,v)))
-  if(voices.includes('ar-SA-ZariyahNeural'))$('voice').value='ar-SA-ZariyahNeural'
+  $('voice').replaceChildren(...voices.map(v=>new Option(t(voiceNames[v]||v,v),v)))
+  const preferred=localStorage.getItem('namaa.voice')||'ar-SA-ZariyahNeural'
+  if(voices.includes(preferred))$('voice').value=preferred
+  $('voice').onchange=()=>localStorage.setItem('namaa.voice',$('voice').value)
   await refresh()
   $('access').hidden=true
   $('file').accept='.txt,.docx,.pdf'
   $('file').previousElementSibling.textContent=t('استيراد مستند','Import document')
   $('make').disabled=$('listen').disabled=false
   $('notice').textContent=t('تم الاتصال','Connected')
-  setInterval(guard(refresh),30000)
+  $('logout').hidden=false
+  e.target.reset()
  })
 }
 $('listen').onclick=guard(async()=>{
@@ -193,8 +208,9 @@ $('make').onclick=guard(async()=>{
  if(!$('script').value.trim())return $('script').focus()
  $('make').disabled=true
  try{
-  await request('/jobs','POST',{title:$('title').value,text:$('script').value,theme:+$('theme').value,voice:$('voice').value,pen:$('pen').checked,captions:$('captions').checked})
+  await request('/jobs','POST',{title:$('title').value||$('script').value.trim().slice(0,50),text:$('script').value,theme:+$('theme').value,voice:$('voice').value,pen:$('pen').checked,captions:$('captions').checked})
   await refresh()
   location.hash='library'
+  $('library').scrollIntoView()
  }finally{$('make').disabled=false}
 })
