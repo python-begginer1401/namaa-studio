@@ -19,6 +19,6 @@ jobs:
         run: |
           image=ghcr.io/python-begginer1401/namaa-studio:$GITHUB_SHA
           docker build --label org.opencontainers.image.source=https://github.com/python-begginer1401/namaa-studio -t "$image" .
-          docker run --rm "$image" python -m unittest
+          docker run --rm -e VIDEO_TEST=1 "$image" python -m unittest
           echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
           docker push "$image"

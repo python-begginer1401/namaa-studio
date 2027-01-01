@@ -86,7 +86,7 @@ worker=dict(name='worker',image=image,command=['python','server.py'],env=variabl
 rule=dict(name='render',type='azure-queue',metadata={'queueName':'render','queueLength':'1','accountName':sa},
           auth=[{'secretRef':'storage','triggerParameter':'connection'}])
 config=dict(secrets=secrets_config,triggerType='Event',replicaTimeout=7200,replicaRetryLimit=0,
-            eventTriggerConfig=dict(replicaCompletionCount=1,parallelism=1,scale=dict(minExecutions=0,maxExecutions=1,pollingInterval=60,rules=[rule])))
+            eventTriggerConfig=dict(replicaCompletionCount=1,parallelism=1,scale=dict(minExecutions=0,maxExecutions=1,pollingInterval=10,rules=[rule])))
 arm('PUT',job,ver,dict(location=location,properties=dict(environmentId=env,workloadProfileName='Consumption',configuration=config,template=dict(containers=[worker]))))
 ready(job,ver)
 print('Worker ready',flush=True)

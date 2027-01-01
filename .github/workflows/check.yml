@@ -9,7 +9,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: docker build -t studio .
-      - run: docker run --rm studio python -m unittest
+      - run: docker run --rm -e VIDEO_TEST=1 studio python -m unittest
   browser:
     runs-on: ubuntu-latest
     timeout-minutes: 8

@@ -50,6 +50,10 @@ class Lesson(BaseModel):
 
 @app.get('/voices')
 def voices():
+    return voice_list(int(time.time()//3600))
+
+@lru_cache(maxsize=1)
+def voice_list(hour):
     region=os.getenv('AZURE_SPEECH_REGION','germanywestcentral')
     r=requests.get(f'https://{region}.tts.speech.microsoft.com/cognitiveservices/voices/list',
         headers={'Ocp-Apim-Subscription-Key':os.environ['AZURE_SPEECH_KEY']},timeout=15)
@@ -93,6 +97,10 @@ def jobs():
     return sorted([read(b.name) for b in storage()[0].list_blobs() if b.name.endswith('/state')],
                   key=lambda j:j['created'],reverse=True)
 
+@app.get('/jobs/{job}')
+def job_status(job:uuid.UUID):
+    return read(job.hex+'/state')
+
 @app.delete('/jobs/{job}')
 def delete(job:uuid.UUID):
     uid=job.hex
@@ -120,23 +128,22 @@ def process():
             if state['status']!='ready':save(uid+'/state',{**state,'status':'failed'})
         else:
             item=read(uid+'/script')
+            last_write=renewed=time.monotonic()
             def update(index,total):
-                nonlocal receipt
-                read(uid+'/script')
-                receipt=queue.update_message(msg.id,receipt,visibility_timeout=600).pop_receipt
+                nonlocal receipt,last_write,renewed
+                now=time.monotonic()
+                if index not in (0,total-1,total) and now-last_write<6:return
+                if now-renewed>=120:
+                    receipt=queue.update_message(msg.id,receipt,visibility_timeout=600).pop_receipt
+                    renewed=now
+                if not bucket.get_blob_client(uid+'/script').exists():raise HTTPException(404)
                 save(uid+'/state',{**state,'progress':int(100*index/total),
                                    'status':'ready' if index==total else 'rendering'})
+                last_write=now
             scenes=[(line,(line,kind(line),[]),.25)
                     for line in phrases(item['text'])]
             with tempfile.TemporaryDirectory() as tmp:
-                # F0 permits 20 transactions per minute. Leave room for previews.
-                last=0
-                def paced(line,voice):
-                    nonlocal last
-                    time.sleep(max(0,last+4-time.monotonic()))
-                    last=time.monotonic()
-                    return speak(line,voice)
-                render(tmp,item,scenes,synth=paced,progress=update)
+                render(tmp,item,scenes,progress=update)
                 for ext,mime in types.items():
                     name='lesson.'+ext
                     with (Path(tmp)/name).open('rb') as f:
