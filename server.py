@@ -16,7 +16,7 @@ from fastapi.security import HTTPBearer
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel,Field
 from engine import render,speak
-from plan import phrases,kind
+from plan import phrases,storyboard
 
 def authorize(auth=Depends(HTTPBearer())):
     key=os.environ.get('FAMILY_TOKEN','')
@@ -140,8 +140,7 @@ def process():
                 save(uid+'/state',{**state,'progress':int(100*index/total),
                                    'status':'ready' if index==total else 'rendering'})
                 last_write=now
-            scenes=[(line,(line,kind(line),[]),.25)
-                    for line in phrases(item['text'])]
+            scenes=list(storyboard(item['text'],item.get('title','')))
             with tempfile.TemporaryDirectory() as tmp:
                 render(tmp,item,scenes,progress=update)
                 for ext,mime in types.items():

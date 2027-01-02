@@ -1,6 +1,7 @@
 #!/bin/bash
 set -eu
 mkdir -p dist/vendor
+python3 export_art.py > dist/art.js
 cp public/{index.html,studio.css,studio.js,config.js} dist/
 
 npm install --prefix build --ignore-scripts --no-audit --no-fund --omit=optional pdfjs-dist@6.5.438 fflate@0.8.4

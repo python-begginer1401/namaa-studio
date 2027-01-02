@@ -33,3 +33,23 @@ def kind(line):
         if re.search(pattern,line,re.I):
             return name
     return 'book'
+
+from art import topics
+
+def normalized(line):
+    line=re.sub(r'[\u0640\u064b-\u065f\u0670\u06d6-\u06ed]','',line.lower())
+    return re.sub('[أإآٱ]','ا',line)
+
+def matches(line):
+    words=normalized(line)
+    return [name for name,pattern in topics if re.search(pattern,words)]
+
+def storyboard(text,title=''):
+    context=matches(title)
+    previous=None
+    for line in phrases(text):
+        direct=matches(line)
+        choices=direct or context or [previous or 'book']
+        icon=next((x for x in choices if x!=previous),choices[0])
+        previous=icon
+        yield line,(line,icon,[]),.25

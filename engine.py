@@ -100,7 +100,35 @@ def board(scene,t,line,settings):
         for i,label in enumerate(labels):
             write(label,960 if i%2==0 else 320,435+90*(i//2),49,(t-.32-.085*i)*6,ink if i<2 else gold,540)
     else:
-        sketch(icon,640,365,1.1,(t-.18)*2)
+        # Align the motion of each symbol to the spoken phrase.
+        phase=clamp((t-.15)/.77)
+        pulse=math.sin(phase*math.pi)
+        x,y,scale=640,400,1.35
+        if icon in ('plant','flower'):
+            scale=.65+.7*phase
+            y+=int((1.35-scale)*80)
+        elif icon in ('heart','home','hands'):
+            scale+=.09*math.sin(phase*math.pi*4)*pulse
+        elif icon=='pen':
+            x+=int((1-phase)*130*(1 if rtl else -1))
+        elif icon=='water':
+            y-=int(48*(1-phase)**2)
+        elif icon in ('moon','lantern'):
+            for radius in (130,151):
+                draw.arc((x-radius,y-radius,x+radius,y+radius),200,200+140*phase,gold,3)
+        if labels:
+            x,y,scale=640,365,1.1
+        sketch(icon,x,y,scale,phase*1.25)
+        if icon=='clock':
+            theta=phase*math.pi*1.8
+            draw.line((x,y,x+72*math.sin(theta),y-72*math.cos(theta)),gold,4)
+        elif icon=='road':
+            # Trace the journey along the winding centerline.
+            draw.ellipse((x+65*pulse-8,y+103-160*phase-8,x+65*pulse+8,y+103-160*phase+8),fill=gold)
+        elif icon=='scales':
+            for side in (-1,1):
+                cx=x+side*119
+                draw.ellipse((cx-9,y+9-35*pulse,cx+9,y+27-35*pulse),fill=gold)
         if labels:
             write(labels[0],640,522,52,(t-.53)*4)
             if len(labels)>1:
@@ -198,7 +226,7 @@ def render(folder,settings,segments,synth=speak,progress=lambda i,n:None):
                     now=frame/RATE
                     caption=line if now<end else ''
                     t=min(1,(now-start)/duration)
-                    key=(t if t<.69 or scene[2] else 1,caption)
+                    key=(t if t<.92 or scene[2] else 1,caption)
                     if key!=previous:
                         raw=board(scene,key[0],caption,settings).tobytes()
                         previous=key

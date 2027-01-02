@@ -10,3 +10,11 @@ class TestPlan(unittest.TestCase):
         self.assertIn('00:00:02,500',subtitles([(0,2.5,'مرحبا')]))
     def test_map(self):
         self.assertEqual(kind('آثار'),'map')
+
+    def test_visual_topics(self):
+        from plan import storyboard
+        text='الصَّلَاةُ. الصيام. مساعدة الفقير. العدل. الوضوء. الصبر. ذكر الله. التواضع.'
+        scenes=list(storyboard(text))
+        self.assertEqual([s[1][1] for s in scenes],['mosque','moon','hands','scales','water','clock','beads','flower'])
+        self.assertEqual(' '.join(s[0] for s in scenes),text)
+        self.assertEqual(next(storyboard('في هذا الدرس','رمضان'))[1][1],'moon')

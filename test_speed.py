@@ -34,5 +34,5 @@ class SpeedTests(TestCase):
             sound.writeframes(bytes(48000))
         with tempfile.TemporaryDirectory() as folder:
             render(folder,{},[(text,(text,kind,[]),.25) for text,kind in
-                   [('السلام عليكم','book'),('القلب','heart')]],synth=lambda *_:buffer.getvalue())
+                   [('السلام عليكم','mosque'),('القلب','heart')]],synth=lambda *_:buffer.getvalue())
             self.assertIn('00:00:01,250',Path(folder,'lesson.srt').read_text())

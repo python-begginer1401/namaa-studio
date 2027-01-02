@@ -21,6 +21,61 @@ const names=t(['السبورة البيضاء','العاجي الأنيق','ال
  ['Whiteboard','Ivory','Chalkboard','Notebook','Light of knowledge','Modern','Dark academia'])
 names.forEach((name,i)=>$('theme').add(new Option(name,i)))
 $('theme').value=localStorage.getItem('namaa.theme')||1
+let scenes=[],sceneNumber=0
+const patterns=window.illustrations.topics.map(([key,pattern])=>[key,new RegExp(pattern,'i')])
+function matchIcons(text){
+ const words=text.replace(/[\u0640\u064b-\u065f\u0670\u06d6-\u06ed]/g,'').replace(/[أإآٱ]/g,'ا')
+ return patterns.filter(([,pattern])=>pattern.test(words)).map(([key])=>key)
+}
+function planScenes(text){
+ const context=matchIcons($('title').value)
+ let previous=''
+ scenes=[]
+ for(const phrase of text.split(/(?<=[.!?؟،,؛])\s+|\n+/)){
+  let current=''
+  for(const word of phrase.split(/\s+/)){
+   if(current&&current.length+word.length>61){scenes.push({text:current});current=''}
+   current=(current+' '+word).trim()
+  }
+  if(current)scenes.push({text:current})
+ }
+ for(const scene of scenes){
+  const direct=matchIcons(scene.text)
+  const choices=direct.length?direct:context
+  scene.icon=choices.find(x=>x!==previous)||choices[0]||previous||'book'
+  previous=scene.icon
+ }
+ sceneNumber=0
+ showScene()
+}
+function showScene(){
+ const preview=$('preview'),scene=scenes[sceneNumber]
+ $('sceneControls').hidden=scenes.length<2
+ $('sceneIndex').textContent=(sceneNumber+1)+' / '+scenes.length
+ $('prevScene').disabled=sceneNumber===0
+ $('nextScene').disabled=sceneNumber>=scenes.length-1
+ preview.replaceChildren()
+ if(!scene){preview.textContent=$('title').value||t('معاينة الدرس','Lesson preview');return}
+ const text=document.createElement('span')
+ text.textContent=scene.text
+ const ns='http://www.w3.org/2000/svg'
+ const svg=document.createElementNS(ns,'svg')
+ svg.setAttribute('viewBox','-10 -12 320 230')
+ svg.setAttribute('aria-hidden','true')
+ svg.dataset.icon=scene.icon
+ const strokes=window.illustrations.paths[scene.icon]
+ strokes.forEach((d,i)=>{
+  const path=document.createElementNS(ns,'path')
+  path.setAttribute('d',d)
+  path.setAttribute('pathLength','1')
+  path.style.animationDelay=(.25+1.55*i/strokes.length)+'s'
+  path.style.animationDuration=(1.8/strokes.length)+'s'
+  svg.append(path)
+ })
+ preview.append(text,svg)
+}
+$('prevScene').onclick=()=>{if(sceneNumber>0){sceneNumber--;showScene()}}
+$('nextScene').onclick=()=>{if(sceneNumber+1<scenes.length){sceneNumber++;showScene()}}
 function edit(){
  const text=$('script').value.trim()
  const n=text?text.split(/\s+/).length:0
@@ -29,9 +84,7 @@ function edit(){
  localStorage.setItem('namaa.theme',theme)
  $('preview').style.backgroundColor='#'+['fffefa','fffbf1','163f39','fff6e6','fbf8ec','ffffff','13233d'][theme]
  $('preview').style.color=[2,6].includes(+theme)?'white':'#23483e'
- const previewText=document.createElement('span')
- previewText.textContent=$('title').value||text.slice(0,65)||t('معاينة الدرس','Lesson preview')
- $('preview').replaceChildren(previewText)
+ planScenes(text)
  $('phrases').replaceChildren()
  for(const phrase of text.split(/(?<=[.!?؟،,؛])\s+|\n+/)){
   const li=document.createElement('li')

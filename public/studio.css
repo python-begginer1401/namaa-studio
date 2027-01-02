@@ -43,3 +43,10 @@ header svg{flex-shrink:0;width:42px}
 @media(max-width:1060px){header{font-size:22px;justify-content:flex-start;padding-inline-start:10px}}
 @media(max-width:520px){header{font-size:19px}header svg{width:34px}#language{margin:18px 0}}
 progress{display:block;width:100%;margin-block:12px;accent-color:var(--green)}
+#preview svg{display:block;width:75%;max-width:245px;margin:12px auto 0;fill:none;stroke:currentColor;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+#preview svg path{stroke-dasharray:1;animation:trace 1s ease both}
+#preview svg path:not(:first-child){stroke:#b08b47}
+@keyframes trace{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+#sceneControls:not([hidden]){display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:18px}
+#sceneControls button{padding:8px 13px}
+@media(prefers-reduced-motion:reduce){#preview svg path{animation:none}}
