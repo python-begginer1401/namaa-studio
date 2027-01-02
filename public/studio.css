@@ -36,9 +36,6 @@ input[type=checkbox]{width:19px;height:19px;vertical-align:middle;accent-color:v
 #count{margin-inline-start:auto}
 #make{font-size:22px;padding:14px}
 [hidden]{display:none!important}
-#access:not([hidden]){display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:22px}
-#access input[type=password]{flex:1;min-width:150px}
-#access button{color:white;background:#23483e}
 #logout{margin:0 0 14px auto;font-size:15px}
 #privateMovie{max-width:850px}
 header{font:bold 25px/1.4 'Geeza Pro',Georgia,serif;gap:8px}

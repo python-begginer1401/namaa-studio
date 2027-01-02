@@ -229,53 +229,52 @@ if(/^https:\/\//.test(api)){
   return /^[A-Za-z0-9_-]{43}$/.test(value)?value:''
  }
  const invite=takeInvite()
- const form=$('access')
- const submit=form.querySelector('button')
- const prompt=t('افتحي رابطكِ الخاص للدخول تلقائيًا، أو استخدمي رمز العائلة','Open your private link to sign in automatically, or use your family key')
+ const prompt=t('لإنشاء الفيديو وفتح دروسكِ، افتحي الرابط الخاص الذي أُرسل إليكِ.','Open your private link to create videos and view your lessons.')
+ let connecting=false
  async function login(value,restore){
-  submit.disabled=true
+  if(connecting||!$('logout').hidden)return
+  connecting=true
   token=value
-  form.hidden=true
+  $('retry').hidden=true
+  $('retry').onclick=null
   try{
-  $('notice').textContent=t('جارٍ الاتصال بالخدمة. قد تستغرق البداية دقيقة.','Connecting. The first request may take a minute.')
+  $('notice').textContent=t('يمكنكِ كتابة الدرس أثناء الاتصال بالخدمة.','You can start writing while the studio connects.')
   const [voices]=await Promise.all([request('/voices').then(r=>r.json()),refresh()])
   $('voice').replaceChildren(...voices.map(v=>new Option(t(voiceNames[v]||v,v),v)))
   const preferred=localStorage.getItem('namaa.voice')||'ar-SA-ZariyahNeural'
   if(voices.includes(preferred))$('voice').value=preferred
   $('voice').onchange=()=>localStorage.setItem('namaa.voice',$('voice').value)
-  $('access').hidden=true
+  $('library').hidden=$('myLessons').hidden=false
   $('file').accept='.txt,.docx,.pdf'
   $('file').previousElementSibling.textContent=t('استيراد مستند','Import document')
   $('make').disabled=$('listen').disabled=false
   $('notice').textContent=t('اختاري ملفًا أو الصقي النص ثم اضغطي إنشاء الفيديو. سيظهر الفيديو في دروسي.','Choose a file or paste text, then select Create video. Find the result in My lessons.')
 
-  if(!restore&&$('remember').checked){
+  if(!restore){
    try{await saveLogin(value)}
    catch{$('notice').textContent=t('تم تسجيل الدخول لكن تعذّر حفظه على هذا الجهاز','Signed in, but this browser could not remember you.')}
   }
-  form.reset()
   $('logout').hidden=false
   }catch(err){
    token=''
-   form.hidden=false
-   $('notice').textContent=['401','403'].includes(err.message)?t('تحققي من رمز العائلة وحاولي مجددًا','Check your family key and try again.'):t('تعذّر الاتصال. أعيدي تحميل الصفحة للمحاولة من جديد.','Unable to connect. Reload to try again.')
-  }finally{submit.disabled=false}
+   clearTimeout(poll)
+   if(['401','403'].includes(err.message)){
+    $('notice').textContent=prompt
+   }else{
+    $('notice').textContent=t('تعذّر الاتصال. حاولي مرة أخرى.','Unable to connect. Please try again.')
+    $('retry').hidden=false
+    $('retry').onclick=()=>login(value,restore)
+   }
+  }finally{connecting=false}
  }
- form.onsubmit=async e=>{
-  e.preventDefault()
-  submit.disabled=true
-  if(!$('remember').checked)await deviceStore('clear').catch(()=>{})
-  await login(form.elements.family.value.trim(),false)
- }
- $('notice').textContent=t('جارٍ التحقق من تسجيل الدخول…','Checking sign-in…')
  window.addEventListener('hashchange',()=>{
   const value=takeInvite()
-  if(value&&$('logout').hidden&&!submit.disabled)login(value,false)
+  if(value)login(value,false)
  })
  if(invite)login(invite,false)
  else readLogin().catch(()=>'').then(value=>{
+  if(connecting||token)return
   if(value)return login(value,true)
-  form.hidden=false
   $('notice').textContent=prompt
  })
 }

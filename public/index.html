@@ -6,13 +6,13 @@
 <body>
 <aside>
 <header><svg width="52" height="52" viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M28 47Q21 37 4 37V16Q21 18 28 30Q35 18 52 16V37Q35 37 28 47ZM28 47V30M9 44Q19 43 28 51Q37 43 47 44"/><path fill="#b49a70" stroke="none" d="M28 23Q17 13 29 2Q39 11 28 23"/></svg><div dir="rtl" lang="ar">مختصر<br>جامع السعادات</div></header>
-<nav><a href="#create" data-en="＋ New lesson">＋ إنشاء درس</a><a href="#library" data-en="▤ My lessons">▤ دروسي</a><a href="#design" data-en="◈ Themes & voices">◈ القوالب والأصوات</a></nav>
+<nav><a href="#create" data-en="＋ New lesson">＋ إنشاء درس</a><a hidden id="myLessons" href="#library" data-en="▤ My lessons">▤ دروسي</a><a href="#design" data-en="◈ Themes & voices">◈ القوالب والأصوات</a></nav>
 <button id="language">English</button></aside>
 <main>
 <section id="create">
 
 <h1 data-en="Turn your lesson into a video">حوّلي درسكِ إلى فيديو</h1>
-<p id="notice" role="status"></p><form id="access" hidden><input aria-label="Family key" name="family" dir="ltr" type="password" autocomplete="current-password" required><label><input type="checkbox" id="remember" checked> <span data-en="Remember me on this private device">تذكّرني على هذا الجهاز الخاص</span></label><button data-en="Sign in">دخول العائلة</button></form><button id="logout" hidden data-en="Sign out">تسجيل الخروج</button>
+<p id="notice" role="status"></p><button id="retry" hidden data-en="Retry">إعادة المحاولة</button><button id="logout" hidden data-en="Sign out">تسجيل الخروج</button>
 <div class="grid">
 <article><label class="file"><span data-en="Choose a file · TXT, DOCX, PDF">اختاري ملف الدرس من جهازكِ · TXT, DOCX, PDF</span><input hidden type="file" accept=".txt,.docx,.pdf" id="file"></label>
 <label for="script" data-en="Or paste the lesson here">أو الصقي نص الدرس هنا</label><textarea dir="auto" id="script" rows="11" maxlength="100000"></textarea>
@@ -23,11 +23,11 @@
 <div id="preview" dir="auto"></div>
 <label for="theme" data-en="Board theme">قالب السبورة</label><select id="theme"></select>
 <label for="voice" data-en="Narrator">صوت المعلّمة</label><select id="voice"><option>ar-SA-ZariyahNeural</option></select>
-<button id="listen" data-en="Hear the first phrase">استمعي إلى بداية الدرس</button>
+<button id="listen" disabled data-en="Hear the first phrase">استمعي إلى بداية الدرس</button>
 <p><label><input type="checkbox" id="pen" checked> <span data-en="Animated pen">قلم متحرك</span></label>　<label><input type="checkbox" id="captions" checked> <span data-en="Captions">الترجمة النصية</span></label></p>
 <button class="primary" id="make" data-en="Create video" disabled>إنشاء الفيديو</button></article></div>
 </section>
-<section id="library"><h2 data-en="My lessons">دروسي</h2><video id="privateMovie" controls playsinline hidden></video><div id="jobs"></div>
+<section id="library" hidden><h2 data-en="My lessons">دروسي</h2><video id="privateMovie" controls playsinline hidden></video><div id="jobs"></div>
 
 </section>
 </main><script src="./vendor/fflate.js"></script><script src="./config.js"></script><script src="./studio.js"></script>
